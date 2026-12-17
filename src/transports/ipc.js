@@ -49,17 +49,22 @@ const encode = (type, data) => {
 };
 
 const read = socket => {
-  let resp = socket.read(8);
-  if (!resp) return;
+  const header = socket._header ?? socket.read(8);
+  if (!header) return;
 
-  resp = Buffer.from(resp);
-  const type = resp.readInt32LE(0);
-  const dataSize = resp.readInt32LE(4);
+  const type = header.readInt32LE(0);
+  const dataSize = header.readInt32LE(4);
 
   if (type < 0 || type >= Object.keys(Types).length) throw new Error('invalid type');
+  if (dataSize <= 0) throw new Error('invalid data size');
 
   let data = socket.read(dataSize);
-  if (!data) throw new Error('failed reading data');
+  if (!data) {
+    socket._header = header;
+    return;
+  }
+
+  socket._header = null;
 
   data = JSON.parse(Buffer.from(data).toString());
 
