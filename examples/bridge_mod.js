@@ -18,8 +18,10 @@ const getWebpackRequire = () => {
   const reqs = [];
   const seen = new Set();
 
-  const whichWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
-  const chunk = whichWindow.webpackChunkdiscord_app || webpackChunkdiscord_app;
+  const chunk =
+    globalThis.unsafeWindow?.webpackChunkdiscord_app ??
+    globalThis.window?.webpackChunkdiscord_app ??
+    globalThis.webpackChunkdiscord_app;
 
   chunk.push([[ Symbol() ], {}, req => {
     if (req && !seen.has(req)) {
